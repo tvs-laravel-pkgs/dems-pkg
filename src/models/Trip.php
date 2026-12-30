@@ -2035,7 +2035,7 @@ class Trip extends Model {
 	}
 
 	public static function isTripCreationDisabled() {
-		return self::isTripDateRestrictionEnabled() && Carbon::today()->gte(Carbon::create(2026, 12, 30)->startOfDay());
+		return self::isTripDateRestrictionEnabled() && Carbon::today()->gte(Carbon::create(2027, 1, 1)->startOfDay());
 	}
 
 	public static function isTripDateRestrictionEnabled() {
