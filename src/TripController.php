@@ -188,6 +188,13 @@ class TripController extends Controller {
 
 	public function saveTrip(Request $request) {
 		// dd($request->all());
+		if (!$request->id && Trip::isTripCreationDisabled()) {
+			return response()->json([
+				'success' => false,
+				'errors' => ['Kindly use new portal for Trip creation.'],
+			]);
+		}
+
 		if ($request->advance_received > 0) {
 			//dd($request->id);
 			$get_previous_trips = Trip::select('id')

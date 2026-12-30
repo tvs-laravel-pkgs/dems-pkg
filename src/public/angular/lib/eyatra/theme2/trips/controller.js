@@ -13,6 +13,7 @@ app.component('eyatraTrips', {
             self.purpose_list = response.data.purpose_list;
             self.trip_status_list = response.data.trip_status_list;
             self.business_id = response.data.business_id;
+            self.can_add_trip = response.data.can_add_trip;
             $rootScope.loading = false;
         });
 
@@ -208,6 +209,8 @@ app.component('eyatraTripForm', {
                 return;
             }
             self.trip = response.data.trip;
+            self.business_id = response.data.business_id;
+            self.tripDatepickerEndDate = response.data.trip_date_restriction_enabled === true ? new Date(2026, 11, 31) : undefined;
 
             //DATERANGE DISABLED
             // self.trip.trip_periods = '';
@@ -253,6 +256,7 @@ app.component('eyatraTripForm', {
                     $('.datepicker.tripStartDate').datepicker('destroy');
                     $(".datepicker.tripStartDate").datepicker({
                         startDate: self.trip.trip_from_minus_5_days,
+                        endDate: self.tripDatepickerEndDate,
                         setDate: self.trip.created_at,
                         //startDate: self.trip.start_date,
                         //endDate: self.trip.end_date,
@@ -267,6 +271,7 @@ app.component('eyatraTripForm', {
                     $('.datepicker.tripEndDate').datepicker('destroy');
                     $(".datepicker.tripEndDate").datepicker({
                         startDate: self.trip.trip_from_minus_5_days,
+                        endDate: self.tripDatepickerEndDate,
                         setDate: self.trip.end_date,
                         //startDate: self.trip.start_date,
                         // endDate: self.trip.end_date,
@@ -370,6 +375,7 @@ app.component('eyatraTripForm', {
 
             $(".datepicker.tripStartDate").datepicker({
                 startDate: '-30d',
+                endDate: self.tripDatepickerEndDate,
                 //endDate: self.trip.end_date,
                 //endDate: new Date("2024-09-30"),
                 autoclose: true,
@@ -381,6 +387,7 @@ app.component('eyatraTripForm', {
             //TRIP END DATE
             $(".datepicker.tripEndDate").datepicker({
                 startDate: '-30d',
+                endDate: self.tripDatepickerEndDate,
                 //endDate: new Date("2024-09-30"),
                 autoclose: true,
                 beforeShowDay: function(date) {
@@ -454,7 +461,6 @@ app.component('eyatraTripForm', {
                     visit.to_city_search_key = (visit.to_city_details && visit.to_city_details.name) ? visit.to_city_details.name : '';
                 });
             }
-            self.business_id = response.data.business_id;
             // if(self.business_id == 10){
             //     self.extras.travel_mode_list = self.extras.travel_mode_list.filter(
             //         (travelMode) => travelMode.travel_mode_id !== 16

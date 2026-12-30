@@ -215,6 +215,13 @@ class Trip extends Model {
 	public static function saveTrip($request) {
 		// dd($request->all());
 		try {
+			if (self::isTripDateRangeRestricted($request->start_date, $request->end_date)) {
+				return response()->json([
+					'success' => false,
+					'errors' => ['Kindly use new portal for Trip creation.'],
+				]);
+			}
+
 			//validation
 			$validator = Validator::make($request->all(), [
 				'purpose_id' => [
@@ -764,6 +771,13 @@ class Trip extends Model {
 
 	public static function getTripFormData($trip_id) {
 		$data = [];
+		if (!$trip_id && self::isTripCreationDisabled()) {
+			return response()->json([
+				'success' => false,
+				'error' => 'Kindly use new portal for Trip creation.',
+			]);
+		}
+
 		if (!Auth::user()->entity->outlet) {
 			$data['success'] = false;
 			$data['error'] = 'The employee outlet details not found. Please reach out to the support team for assistance with mapping.';
@@ -904,6 +918,7 @@ class Trip extends Model {
 		$data['trip'] = $trip;
 
 		$data['business_id'] = $business_id = Auth::user()->business_id;
+		$data['trip_date_restriction_enabled'] = self::isTripDateRestrictionEnabled();
 
 		$data['trip_advance_amount_edit'] = $trip_advance_amount_edit;
 		$data['trip_advance_amount_employee_edit'] = $trip_advance_amount_employee_edit;
@@ -2019,6 +2034,23 @@ class Trip extends Model {
 		return response()->json($data);
 	}
 
+	public static function isTripCreationDisabled() {
+		return self::isTripDateRestrictionEnabled() && Carbon::today()->gte(Carbon::create(2026, 12, 30)->startOfDay());
+	}
+
+	public static function isTripDateRestrictionEnabled() {
+		return Auth::user()->business_id == 2 && Config::where('id', 4155)->value('name') == 'Yes';
+	}
+
+	public static function isTripDateRangeRestricted($start_date, $end_date) {
+		if (!self::isTripDateRestrictionEnabled()) {
+			return false;
+		}
+
+		return date('Y-m-d', strtotime($start_date)) >= '2027-01-01'
+			|| date('Y-m-d', strtotime($end_date)) >= '2027-01-01';
+	}
+
 	public static function getFilterData($type = NULL) {
 		$data = [];
 		$data['employee_list'] = collect(Employee::select(DB::raw('CONCAT(users.name, " / ", employees.code) as name'), 'employees.id')
@@ -2050,6 +2082,7 @@ class Trip extends Model {
 		$data['financier_status_list'] = collect(Config::select('name', 'id')->whereIn('id', [3034, 3030, 3026, 3025, 3031])->orderBy('id', 'asc')->get())->prepend(['id' => '', 'name' => 'Select Status']);
 		$business_id = Auth::user()->business_id;
 		$data['business_id'] = $business_id;
+		$data['can_add_trip'] = !self::isTripCreationDisabled();
 		$data['success'] = true;
 		//dd($data);
 		return response()->json($data);
